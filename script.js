@@ -1,5 +1,4 @@
-const API_URL = "http://localhost:3000/api/tasks";
-
+const API_URL = "https://task-flow-w6o8.onrender.com/api/tasks";
 const taskInput = document.getElementById("taskInput");
 const addButton = document.getElementById("addButton");
 
