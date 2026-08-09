@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+
+        <div class="logo">
+            <span class="logo-icon">✓</span>
+            <span>TaskFlow</span>
+        </div>
+
+        <button id="themeButton" class="theme-button">
+            🌙
+        </button>
+
+    </header>
+
+
+    <main class="container">
+
+        <section class="hero">
+
+            <div>
+
+                <p class="eyebrow">
+                    PRODUCTIVIDAD
+                </p>
+
+                <h1>
+                    Organiza tu día.<br>
+                    <span>Ejecuta tus objetivos.</span>
+                </h1>
+
+                <p class="description">
+                    Gestiona tus tareas de forma simple,
+                    rápida y eficiente.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <section class="stats">
+
+            <div class="stat-card">
+
+                <span>Total</span>
+
+                <strong id="totalTasks">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>Pendientes</span>
+
+                <strong id="pendingTasks">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span>Completadas</span>
+
+                <strong id="completedTasks">
+                    0
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <section class="task-panel">
+
+            <div class="task-form">
+
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="¿Qué necesitas hacer?"
+                    maxlength="100"
+                >
+
+                <button id="addButton">
+                    + Agregar
+                </button>
+
+            </div>
+
+
+            <div class="toolbar">
+
+                <div class="filters">
+
+                    <button
+                        class="filter active"
+                        data-filter="all">
+
+                        Todas
+
+                    </button>
+
+
+                    <button
+                        class="filter"
+                        data-filter="pending">
+
+                        Pendientes
+
+                    </button>
+
+
+                    <button
+                        class="filter"
+                        data-filter="completed">
+
+                        Completadas
+
+                    </button>
+
+                </div>
+
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Buscar..."
+                >
+
+            </div>
+
+
+            <div id="taskList" class="task-list">
+            </div>
+
+
+            <div
+                id="emptyState"
+                class="empty-state">
+
+                <div class="empty-icon">
+                    ✓
+                </div>
+
+                <h3>
+                    No hay tareas
+                </h3>
+
+                <p>
+                    Agrega tu primera tarea para comenzar.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            TaskFlow · Aplicación web creada con
+            HTML, CSS y JavaScript
+        </p>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
