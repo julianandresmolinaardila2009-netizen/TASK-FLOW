@@ -1,3 +1,5 @@
+const API_URL = "http://localhost:3000/api/tasks";
+
 const taskInput = document.getElementById("taskInput");
 const addButton = document.getElementById("addButton");
 
@@ -14,130 +16,186 @@ const themeButton = document.getElementById("themeButton");
 
 const filters = document.querySelectorAll(".filter");
 
-
-let tasks = JSON.parse(
-    localStorage.getItem("taskflow_tasks")
-) || [];
-
+let tasks = [];
 let currentFilter = "all";
 
+// =========================
+// CARGAR TAREAS
+// =========================
 
-/* =========================
-   GUARDAR TAREAS
-========================= */
+async function loadTasks() {
 
-function saveTasks() {
+    try {
 
-    localStorage.setItem(
-        "taskflow_tasks",
-        JSON.stringify(tasks)
-    );
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Error cargando las tareas");
+        }
+
+        tasks = await response.json();
+
+        renderTasks();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("No se pudieron cargar las tareas.");
+
+    }
 
 }
 
+// =========================
+// AGREGAR TAREA
+// =========================
 
-/* =========================
-   AGREGAR TAREA
-========================= */
-
-function addTask() {
+async function addTask() {
 
     const text = taskInput.value.trim();
 
-
-    // Evita crear tareas vacías
     if (text === "") {
 
         taskInput.focus();
 
         return;
+
     }
 
+    try {
 
-    const task = {
+        const response = await fetch(API_URL, {
 
-        id: Date.now(),
+            method: "POST",
 
-        text: text,
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-        completed: false,
+            body: JSON.stringify({
+                text: text
+            })
 
-        createdAt: new Date().toISOString()
+        });
 
-    };
-
-
-    // Añadir la tarea al principio
-    tasks.unshift(task);
-
-
-    saveTasks();
-
-
-    // Limpiar el input
-    taskInput.value = "";
-
-
-    renderTasks();
-
-
-    // Volver a enfocar el input
-    taskInput.focus();
-
-}
-
-
-/* =========================
-   COMPLETAR TAREA
-========================= */
-
-function toggleTask(id) {
-
-    tasks = tasks.map(task => {
-
-        if (task.id === id) {
-
-            return {
-                ...task,
-                completed: !task.completed
-            };
-
+        if (!response.ok) {
+            throw new Error("Error creando la tarea");
         }
 
+        const newTask = await response.json();
 
-        return task;
+        tasks.unshift(newTask);
 
-    });
+        taskInput.value = "";
 
+        renderTasks();
 
-    saveTasks();
+        taskInput.focus();
 
-    renderTasks();
+    } catch (error) {
+
+        console.error(error);
+
+        alert("No se pudo crear la tarea.");
+
+    }
 
 }
 
+// =========================
+// COMPLETAR TAREA
+// =========================
 
-/* =========================
-   ELIMINAR TAREA
-========================= */
+async function toggleTask(id) {
 
-function deleteTask(id) {
-
-    tasks = tasks.filter(
-        task => task.id !== id
+    const task = tasks.find(
+        task => task.id === id
     );
 
+    if (!task) return;
 
-    saveTasks();
+    try {
 
-    renderTasks();
+        const response = await fetch(
+            `${API_URL}/${id}`,
+            {
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    completed: !task.completed
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Error actualizando la tarea");
+        }
+
+        const updatedTask = await response.json();
+
+        tasks = tasks.map(task =>
+
+            task.id === id
+                ? updatedTask
+                : task
+
+        );
+
+        renderTasks();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("No se pudo actualizar la tarea.");
+
+    }
 
 }
 
+// =========================
+// ELIMINAR TAREA
+// =========================
 
-/* =========================
-   FILTRAR TAREAS
-========================= */
+async function deleteTask(id) {
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/${id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Error eliminando la tarea");
+        }
+
+        tasks = tasks.filter(
+            task => task.id !== id
+        );
+
+        renderTasks();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("No se pudo eliminar la tarea.");
+
+    }
+
+}
+
+// =========================
+// FILTRAR TAREAS
+// =========================
 
 function getFilteredTasks() {
 
@@ -146,21 +204,15 @@ function getFilteredTasks() {
             .toLowerCase()
             .trim();
 
-
     return tasks.filter(task => {
 
-
-        // Buscar por texto
         const matchesSearch =
             task.text
                 .toLowerCase()
                 .includes(search);
 
-
         let matchesFilter = true;
 
-
-        // Mostrar solamente pendientes
         if (currentFilter === "pending") {
 
             matchesFilter =
@@ -168,8 +220,6 @@ function getFilteredTasks() {
 
         }
 
-
-        // Mostrar solamente completadas
         if (currentFilter === "completed") {
 
             matchesFilter =
@@ -177,37 +227,30 @@ function getFilteredTasks() {
 
         }
 
-
         return matchesSearch && matchesFilter;
 
     });
 
 }
 
-
-/* =========================
-   MOSTRAR TAREAS
-========================= */
+// =========================
+// MOSTRAR TAREAS
+// =========================
 
 function renderTasks() {
 
     const filteredTasks =
         getFilteredTasks();
 
-
-    // Limpiar lista actual
     taskList.innerHTML = "";
-
 
     filteredTasks.forEach(task => {
 
         const taskElement =
             document.createElement("div");
 
-
         taskElement.className =
             `task ${task.completed ? "completed" : ""}`;
-
 
         taskElement.innerHTML = `
 
@@ -219,11 +262,9 @@ function renderTasks() {
 
             </button>
 
-
             <span class="task-text">
                 ${escapeHTML(task.text)}
             </span>
-
 
             <button
                 class="delete-button"
@@ -235,42 +276,32 @@ function renderTasks() {
 
         `;
 
-
         const checkbox =
             taskElement.querySelector(
                 ".task-checkbox"
             );
-
 
         const deleteButton =
             taskElement.querySelector(
                 ".delete-button"
             );
 
-
-        // Completar tarea
         checkbox.addEventListener(
             "click",
             () => toggleTask(task.id)
         );
 
-
-        // Eliminar tarea
         deleteButton.addEventListener(
             "click",
             () => deleteTask(task.id)
         );
 
-
         taskList.appendChild(taskElement);
 
     });
 
-
     updateStats();
 
-
-    // Mostrar / ocultar estado vacío
     if (filteredTasks.length === 0) {
 
         emptyState.classList.remove("hidden");
@@ -283,63 +314,53 @@ function renderTasks() {
 
 }
 
-
-/* =========================
-   ACTUALIZAR ESTADÍSTICAS
-========================= */
+// =========================
+// ESTADÍSTICAS
+// =========================
 
 function updateStats() {
 
     const total =
         tasks.length;
 
-
     const completed =
         tasks.filter(
             task => task.completed
         ).length;
 
-
     const pending =
         total - completed;
-
 
     totalTasks.textContent =
         total;
 
-
     completedTasks.textContent =
         completed;
-
 
     pendingTasks.textContent =
         pending;
 
 }
 
-
-/* =========================
-   SEGURIDAD
-========================= */
+// =========================
+// SEGURIDAD
+// =========================
 
 function escapeHTML(text) {
 
     const div =
         document.createElement("div");
 
-
     div.textContent =
         text;
-
 
     return div.innerHTML;
 
 }
 
-
-/* =========================
-   FILTROS
-========================= */
+// =========================
+// FILTROS
+// =========================
 
 filters.forEach(button => {
 
@@ -347,22 +368,15 @@ filters.forEach(button => {
         "click",
         () => {
 
-
-            // Quitar active de todos
             filters.forEach(
                 filter =>
                     filter.classList.remove("active")
             );
 
-
-            // Activar botón seleccionado
             button.classList.add("active");
 
-
-            // Guardar filtro actual
             currentFilter =
                 button.dataset.filter;
-
 
             renderTasks();
 
@@ -371,30 +385,27 @@ filters.forEach(button => {
 
 });
 
-
-/* =========================
-   BUSCADOR
-========================= */
+// =========================
+// BUSCADOR
+// =========================
 
 searchInput.addEventListener(
     "input",
     renderTasks
 );
 
-
-/* =========================
-   BOTÓN AGREGAR
-========================= */
+// =========================
+// BOTÓN AGREGAR
+// =========================
 
 addButton.addEventListener(
     "click",
     addTask
 );
 
-
-/* =========================
-   ENTER PARA AGREGAR
-========================= */
+// =========================
+// ENTER
+// =========================
 
 taskInput.addEventListener(
     "keydown",
@@ -409,10 +420,9 @@ taskInput.addEventListener(
     }
 );
 
-
-/* =========================
-   MODO OSCURO
-========================= */
+// =========================
+// MODO OSCURO
+// =========================
 
 function loadTheme() {
 
@@ -420,7 +430,6 @@ function loadTheme() {
         localStorage.getItem(
             "taskflow_theme"
         );
-
 
     if (theme === "dark") {
 
@@ -432,23 +441,19 @@ function loadTheme() {
 
 }
 
-
 themeButton.addEventListener(
     "click",
     () => {
 
         document.body.classList.toggle("dark");
 
-
         const dark =
             document.body.classList.contains("dark");
-
 
         localStorage.setItem(
             "taskflow_theme",
             dark ? "dark" : "light"
         );
-
 
         themeButton.textContent =
             dark ? "☀️" : "🌙";
@@ -456,11 +461,10 @@ themeButton.addEventListener(
     }
 );
 
-
-/* =========================
-   INICIAR APLICACIÓN
-========================= */
+// =========================
+// INICIAR
+// =========================
 
 loadTheme();
 
-renderTasks();
+loadTasks();
